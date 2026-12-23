@@ -1,0 +1,2 @@
+# play.bat は CRLF のまま保つ(改行が変わると動かない)
+*.bat -text
