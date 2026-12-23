@@ -246,3 +246,8 @@ summary { cursor: pointer; }
   [lang="en"] .bar ol { gap: 3px; }
 }
 .card em, .speech em { font-style: normal; font-weight: 900; border-bottom: 2px solid color-mix(in srgb, currentColor 35%, transparent); }
+
+/* 英語版の無言の場面に出す、日本のマナー講座 */
+.manner { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 16px; align-items: start; }
+.manner > div:first-child { height: 94px; background: #cfe6f7; overflow: hidden; }
+@media (max-width: 720px) { .manner { grid-template-columns: 60px minmax(0, 1fr); gap: 0 12px; } .manner > div:first-child { height: 68px; } }

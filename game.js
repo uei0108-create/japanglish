@@ -133,7 +133,7 @@
         <p class="situ">${esc(q.situ)}</p>
         <p class="want"><small>${T.wantLabel}</small>${T.quote(esc(T.want(q)))}</p>
         ${T.gloss(q) ? `<p class="gloss"><small>${T.glossLabel}</small><i lang="ja-Latn">${esc(q.jp)}</i> <span>${T.glossWord} <b>${esc(q.lit)}</b></span></p>` : ''}
-        <p class="use"><small>${T.words}</small>${q.use.split(' / ').map(u => `<button type="button" lang="en">${esc(u)}</button>`).join('')}</p>
+        ${T.words ? `<p class="use"><small>${T.words}</small>${q.use.split(' / ').map(u => `<button type="button" lang="en">${esc(u)}</button>`).join('')}</p>` : ''}
         <form id="form" autocomplete="off">
           <input id="answer" lang="en" type="text" maxlength="120" placeholder="${T.placeholder}" aria-label="${T.answer}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
           ${Voice.ok ? `<button type="button" id="mic" aria-label="${T.mic}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>` : ''}
@@ -311,7 +311,7 @@
     return `<article class="card">${scene(q)}
       <p class="you"><span>${T.ninja.you}</span>${said(e)}<span>${note}</span></p>
       ${q.silent ? `<div class="talk"><h4>${T.ninja.hush}</h4><p>${rich(q.why)}</p></div>` : ''}
-      <div class="talk"><h4>${q.silent ? T.ninja.ifSpeak : T.ninja.right}</h4><p class="en" lang="en">${mark(q.say)}</p><p>${rich(q.jw)}</p></div></article>`;
+      ${q.manner ? `<div class="talk manner"><div aria-hidden="true">${Art.badge('sensei', '')}</div><div><h4>${T.manners}</h4><p class="en">${esc(q.manner[0])}</p><p>${rich(q.manner[1])}</p></div></div></article>` : `<div class="talk"><h4>${q.silent ? T.ninja.ifSpeak : T.ninja.right}</h4><p class="en" lang="en">${mark(q.say)}</p><p>${rich(q.jw)}</p></div></article>`}`;
   }
   function senseiCard(e) {
     const { q } = e;
@@ -344,7 +344,7 @@
       </div>
       <footer class="foot row">
         ${won && stage !== null && stage < STAGES.length - 1 ? `<button class="main" id="next">${T.next(stage + 2)}</button>` : `<button class="main" id="again">${won ? T.again : T.retry}</button>`}
-        <button class="turn" id="turn">${ninja ? T.toSensei : T.toNinja}</button>
+        ${T.sensei ? `<button class="turn" id="turn">${ninja ? T.toSensei : T.toNinja}</button>` : ''}
         <button id="home">${T.home}</button></footer></section>`;
     const on = (id, fn) => { const e = document.getElementById(id); if (e) e.onclick = fn; };
     on('next', () => intro(stage + 1));

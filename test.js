@@ -148,22 +148,26 @@ ok(Object.keys(EN.Q).sort().join() === Q.map(q => q.id).sort().join(), '英語�
 ok(Object.keys(EN.TAGS).sort().join() === Object.keys(TAGS).sort().join(), '英語版の札の過不足');
 ok(EN.STAGES.length === STAGES.length, '英語版の任務の過不足');
 STAGES.forEach((s, i) => { for (const k of ['name', 'theme', 'edict', 'rule']) ok(!!s[k] === !!EN.STAGES[i][k] && !JA.test(EN.STAGES[i][k] || ''), `英語版 任務${i + 1}: ${k}`); });
-for (const [k, v] of Object.entries(EN.TAGS)) ok(v.length === 2 && !JA.test(v.join()), '英語版の札 ' + k);
+for (const [k, v] of Object.entries(EN.TAGS)) ok(v.length === 1 && v[0] && !JA.test(v[0]), '英語版の札 ' + k);
 for (const q of Q) {
-  const e = EN.Q[q.id] || {}, need = ['role', 'situ', 'jp', 'lit', 'boo', 'jw', 'ew', ...(q.silent ? ['why'] : [])];
+  const e = EN.Q[q.id] || {}, need = ['role', 'situ', 'jp', 'lit', 'boo', ...(q.silent ? ['why', 'manner'] : ['jw'])];
   ok(Object.keys(e).sort().join() === [...need].sort().join(), `英語版 ${q.id}: 欄の過不足 ${Object.keys(e)}`);
   for (const k of need) ok(e[k] && !JA.test(e[k]), `英語版 ${q.id}: ${k}`);
-  for (const k of ['boo', 'jw', 'ew', 'why']) if (e[k]) ok((e[k].match(/\*/g) || []).length % 2 === 0, `英語版 ${q.id}: ${k} の * が閉じていない`);
+  for (const k of ['boo', 'jw', 'why', 'manner']) if (e[k]) ok((String(e[k]).match(/\*/g) || []).length % 2 === 0, `英語版 ${q.id}: ${k} の * が閉じていない`);
   // 見せているローマ字のカタカナ語を、そのまま答えに使っても通る
   if (q.kana) { const w = (e.lit.match(/“([^”]+)”/) || [])[1]; let t = plain(q.say).toLowerCase(); for (const en of Object.keys(q.romaji)) t = t.replace(new RegExp('\\b' + en + '\\b'), w); ok(J.judge(q, t).kind === 'japanglish' && t.includes(w), `英語版 ${q.id}: 直訳の綴りが通らない「${t}」`); }
 }
 (function same(a, b, at) {
+  // 並びは、日英で数が違ってもよい
+  if (Array.isArray(a)) return ok(b.length && !JA.test(b.join()), '英語の文言 ' + at);
   ok(Object.keys(a).sort().join() === Object.keys(b).sort().join(), '文言の過不足 ' + at);
   for (const k of Object.keys(a)) {
     ok(typeof a[k] === typeof b[k], '文言の型 ' + at + k);
     if (a[k] && typeof a[k] === 'object') same(a[k], b[k], at + k + '.');
     else if (at + k !== 'other.label' && at + k !== 'gloss') ok(!JA.test(String(b[k])), '英語の文言に日本語 ' + at + k);
   }
-})(UI.ja, (({ glossLabel, glossWord, ...r }) => r)(UI.en), '');
+})((({ sensei, lesson, toSensei, toNinja, ...r }) => r)(UI.ja), (({ glossLabel, glossWord, manners, ...r }) => r)(UI.en), '');
+ok(UI.en.meaning(Q[0]) === '' && UI.en.words === '' && !UI.en.sensei, '英語版に、答えの見当がつく表示か文法の頁が残っている');
+ok(Q.filter(q => q.silent).every(q => EN.Q[q.id].manner.length === 2), 'マナー講座の過不足');
 console.log(`${Q.length}問 / ${n}項目 / 失敗 ${bad}`);
 process.exitCode = bad ? 1 : 0;
