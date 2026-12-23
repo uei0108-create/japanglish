@@ -227,7 +227,7 @@
   // 背景は画面いっぱいに切り抜き、人物は切れないように別の層で全体を収める
   const back = inner => `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${inner}</svg>`;
   const front = (box, inner, label) => `<svg viewBox="${box}" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${label}">${inner}</svg>`;
-  const plate = (t, x = 225) => { const w = [...t].length * 25 + 32; return `<g>${rect(Math.max(74, x - w / 2), 408, w, 40, C.sumi)}<text x="${Math.max(74, x - w / 2) + w / 2}" y="437" text-anchor="middle" font-size="25" font-weight="800" fill="#fff">${t}</text></g>`; };
+  const plate = (t, x = 225) => { t = t[0].toUpperCase() + t.slice(1); const w = [...t].reduce((n, c) => n + (c < '\u0100' ? 14.6 : 25), 32); return `<g>${rect(Math.max(74, x - w / 2), 408, w, 40, C.sumi)}<text x="${Math.max(74, x - w / 2) + w / 2}" y="437" text-anchor="middle" font-size="25" font-weight="800" fill="#fff">${t}</text></g>`; };
   // 解説役の忍者
   function ninja() {
     const k = '#23243a', d = '#17172a', skin = '#efc49b';
@@ -242,13 +242,13 @@
   // 表紙の壁に映る影。帽子と外套だけが、スパイの正体を見せている
   const shadow = path('M-150 300 Q-150 60 -96 20 L-60 -8 Q-66 -40 -58 -70 L-112 -84 Q-116 -98 -98 -102 L-60 -112 Q-58 -190 -34 -196 Q0 -178 34 -196 Q58 -190 60 -112 L98 -102 Q116 -98 112 -84 L58 -70 Q66 -40 60 -8 L96 20 Q150 60 150 300z', C.sumi);
   window.Art = {
-    scene: (q, tone) => back(duo((BG[q.bg] || BG.street)(), tone)) + front('70 60 690 390', (q.who === 'samurai' ? samurai(255, 312) : person(q.who)) + spyBack(q) + plate(q.role, q.who === 'samurai' ? 255 : 225), `場面の絵。向かいに${q.role}、手前にあなたの後ろ姿`),
+    scene: (q, tone) => back(duo((BG[q.bg] || BG.street)(), tone)) + front('70 60 690 390', (q.who === 'samurai' ? samurai(255, 312) : person(q.who)) + spyBack(q) + plate(q.role, q.who === 'samurai' ? 255 : 225), T.art.scene(q.role)),
     title: () => front('0 -70 620 540', `<g transform="translate(372 240) scale(1.5)">${shadow}</g>
       ${person('police', 70, 300, .8)}${person('host', 545, 300, .8)}${person('coworker', 150, 340, .95)}${person('waiter', 470, 340, .95)}${person('spy', 310, 372, 1.18)}
-      <g transform="translate(310 372) scale(1.18)"><g class="sweat">${path('M62 -150 q-10 16 0 21 q10 -5 0 -21z', '#fff')}${path('M74 -118 q-8 13 0 17 q8 -4 0 -17z', '#fff')}</g></g>`, '日本人に囲まれて平静を装うスパイ。まわりの全員が、背中に刀を隠している'),
-    badge: (who = 'spy', label = 'あなたの顔写真') => front('-90 -200 180 200', who === 'samurai' ? samurai(0, -8, .82) : person(who, 0, 0, 1), label),
-    ninja: () => front('-150 -200 300 350', ninja(), '腕を組み、偉そうに見下ろす忍者'),
-    sensei: () => front('-130 -200 260 360', person('sensei', 0, 0, 1), '本を手に、ほほえむ女性の先生'),
+      <g transform="translate(310 372) scale(1.18)"><g class="sweat">${path('M62 -150 q-10 16 0 21 q10 -5 0 -21z', '#fff')}${path('M74 -118 q-8 13 0 17 q8 -4 0 -17z', '#fff')}</g></g>`, T.art.title),
+    badge: (who = 'spy', label = T.art.me) => front('-90 -200 180 200', who === 'samurai' ? samurai(0, -8, .82) : person(who, 0, 0, 1), label),
+    ninja: () => front('-150 -200 300 350', ninja(), T.art.ninja),
+    sensei: () => front('-130 -200 260 360', person('sensei', 0, 0, 1), T.art.sensei),
     has: q => !!BG[q.bg] && !!(q.who === 'samurai' || P[q.who]),
   };
 })();

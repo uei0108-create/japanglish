@@ -6,6 +6,14 @@
 
 `play.bat` をダブルクリックすると、Chrome で `http://localhost:8781/` が開いて遊べる(Python が必要)。最小化された「Japanglish」の窓を閉じると終わる。`index.html` を直接開いても遊べるが、Chrome がマイクの許可を覚えないので、マイクを使うたびに聞かれる。記録は二つの開き方で別々に残る。書体だけ Google Fonts から読み込むので、オフラインでは手元の書体で表示される。
 
+English version: https://uei0108-create.github.io/japanglish/en/ (play as a foreign spy in Japan who must never sound like a native speaker)
+
+## 英語版
+
+`en/index.html`。表紙のリンクで日本語版と行き来できる。判定、絵、音、進行は日本語版と同じファイルを使い、文章だけを差し替える。記録は別々に残る(`japanglish-en-v1`)。
+
+英語話者には「頭に浮かんだこと」を正しい英語で見せ、その下に日本語での言い方(ローマ字)と、語順のままの直訳を添える。直訳を手がかりに、日本人ならどう間違えるかを考える遊びになる。先生の解説は、なぜ日本人がそう言うのかを中心に書く。
+
 ## 決まり
 
 | 場面 | 入力 | 結果 |
@@ -38,6 +46,8 @@
 
 - `questions.js` 問題、解説、誤りの説明
 - `words.js` 口にした時点で終わる言葉の一覧(ROT13 で書いてある)
+- `strings.js` 画面の文言(日本語と英語)
+- `en/questions.en.js` 英語版の場面と解説。`questions.js` に id で重ねる
 - `judge.js` 答えの判定
 - `game.js` 画面と進行(相手の格の並び `slotsOf`、無言とみなすまでの秒数 `BURN` は先頭にある。任務ごとに変えるときは `STAGES` に `slots`、`burn`、`rule` を書く)
 - `art.js` 絵(SVG)。背景は任務の色(`STAGES` の `tone`)と墨の二色に変換される
@@ -63,7 +73,9 @@ t: ['i have <a,my|-:art> pen']
 
 返事が要らない問題は `silent: true` と `why` を書く。`t` は要らない。
 
-足したら検査する。`list` を付けると、完璧な英語とみなす文が一覧で出る。
+英語版の文章も `en/questions.en.js` に足す(`role`、`situ`、`jp`、`lit`、`boo`、`jw`、`ew`、無言なら `why`)。`*語*` と書くと、引用した語として強調される。
+
+足したら検査する。英語版の訳漏れも見つかる。`list` を付けると、完璧な英語とみなす文が一覧で出る。
 
 ```
 node test.js

@@ -204,7 +204,8 @@ summary { cursor: pointer; }
   .review { padding-bottom: 146px; }
   .top { grid-template-columns: 104px minmax(0, 1fr); gap: 0 18px; }
   .who { height: 150px; }
-  .ninja.dead .top h2 { font-size: 40px; white-space: nowrap; }
+  .ninja.dead .top h2 { font-size: 40px; }
+  .ninja.dead .top h2 span { white-space: nowrap; }
   .speech { font-size: 16px; padding: 10px 13px; }
   .story { grid-column: 1 / -1; }
   .foot .turn { flex: 1 1 100%; order: -1; }
@@ -230,3 +231,18 @@ summary { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; animation-iteration-count: 1 !important; }
 }
+
+/* 表紙の言語切り替えと、英語版だけに出る日本語の直訳 */
+.stat a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 4px; color: var(--sumi); font-weight: 800; }
+.gloss { margin-top: 2px; font-size: 15px; line-height: 1.5; color: var(--sub); }
+.gloss small { font: 700 14px/1.4 var(--text); margin-right: 8px; }
+.gloss i { font-style: normal; font-weight: 700; color: var(--sumi); margin-right: 8px; }
+.gloss b { font-weight: 800; color: var(--sumi); }
+.bar ol { flex: none; }
+[lang="en"] .bar strong { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+@media (max-width: 720px) {
+  [lang="en"] .bar strong { font-size: 14px; }
+  [lang="en"] .bar li { width: 9px; height: 9px; }
+  [lang="en"] .bar ol { gap: 3px; }
+}
+.card em, .speech em { font-style: normal; font-weight: 900; border-bottom: 2px solid color-mix(in srgb, currentColor 35%, transparent); }

@@ -142,5 +142,28 @@ for (const [id, list] of Object.entries(NOSUBJ)) for (const s of list) {
   ok(r.kind === 'japanglish' && r.tags.includes('subj'), `${id}: 主語なし「${s}」 実際 ${JSON.stringify(r)}`);
 }
 for (const [id, s] of [['contact', 'Please contact me by email'], ['friday', 'Finish it by Friday'], ['phone', 'Please tell me your phone number'], ['cats', 'Cats']]) ok(J.judge(by[id], s).kind === 'perfect', `${id}: 「${s}」は完璧のはず`);
+// 英語版: 訳漏れ、日本語の残り、文言の過不足、直訳のローマ字と判定の食い違いがないか
+const EN = require('./en/questions.en.js'), UI = require('./strings.js'), JA = /[\u3040-\u30ff\u3400-\u9fff]/;
+ok(Object.keys(EN.Q).sort().join() === Q.map(q => q.id).sort().join(), '英語版の問題の過不足');
+ok(Object.keys(EN.TAGS).sort().join() === Object.keys(TAGS).sort().join(), '英語版の札の過不足');
+ok(EN.STAGES.length === STAGES.length, '英語版の任務の過不足');
+STAGES.forEach((s, i) => { for (const k of ['name', 'theme', 'edict', 'rule']) ok(!!s[k] === !!EN.STAGES[i][k] && !JA.test(EN.STAGES[i][k] || ''), `英語版 任務${i + 1}: ${k}`); });
+for (const [k, v] of Object.entries(EN.TAGS)) ok(v.length === 2 && !JA.test(v.join()), '英語版の札 ' + k);
+for (const q of Q) {
+  const e = EN.Q[q.id] || {}, need = ['role', 'situ', 'jp', 'lit', 'boo', 'jw', 'ew', ...(q.silent ? ['why'] : [])];
+  ok(Object.keys(e).sort().join() === [...need].sort().join(), `英語版 ${q.id}: 欄の過不足 ${Object.keys(e)}`);
+  for (const k of need) ok(e[k] && !JA.test(e[k]), `英語版 ${q.id}: ${k}`);
+  for (const k of ['boo', 'jw', 'ew', 'why']) if (e[k]) ok((e[k].match(/\*/g) || []).length % 2 === 0, `英語版 ${q.id}: ${k} の * が閉じていない`);
+  // 見せているローマ字のカタカナ語を、そのまま答えに使っても通る
+  if (q.kana) { const w = (e.lit.match(/“([^”]+)”/) || [])[1]; let t = plain(q.say).toLowerCase(); for (const en of Object.keys(q.romaji)) t = t.replace(new RegExp('\\b' + en + '\\b'), w); ok(J.judge(q, t).kind === 'japanglish' && t.includes(w), `英語版 ${q.id}: 直訳の綴りが通らない「${t}」`); }
+}
+(function same(a, b, at) {
+  ok(Object.keys(a).sort().join() === Object.keys(b).sort().join(), '文言の過不足 ' + at);
+  for (const k of Object.keys(a)) {
+    ok(typeof a[k] === typeof b[k], '文言の型 ' + at + k);
+    if (a[k] && typeof a[k] === 'object') same(a[k], b[k], at + k + '.');
+    else if (at + k !== 'other.label' && at + k !== 'gloss') ok(!JA.test(String(b[k])), '英語の文言に日本語 ' + at + k);
+  }
+})(UI.ja, (({ glossLabel, glossWord, ...r }) => r)(UI.en), '');
 console.log(`${Q.length}問 / ${n}項目 / 失敗 ${bad}`);
 process.exitCode = bad ? 1 : 0;
