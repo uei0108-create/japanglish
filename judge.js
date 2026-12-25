@@ -13,7 +13,7 @@
     im: 'i am', ive: 'i have', dont: 'do not', doesnt: 'does not', didnt: 'did not', isnt: 'is not', arent: 'are not',
     wasnt: 'was not', cant: 'can not', cannot: 'can not', wont: 'will not', havent: 'have not', hasnt: 'has not',
     couldnt: 'could not', lets: 'let us', its: 'it is', thats: 'that is', whats: 'what is', theres: 'there is',
-    wanna: 'want to', gonna: 'going to', theyre: 'they are', youre: 'you are', hes: 'he is', shes: 'she is',
+    wanna: 'want to', gonna: 'going to', theyre: 'they are', youre: 'you are', hes: 'he is', shes: 'she is', ill: 'i will', id: 'i would',
   };
 
   function normalize(text) {

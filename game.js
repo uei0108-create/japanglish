@@ -19,6 +19,10 @@
   const save = Object.assign({ open: 0, clear: 0, deaths: 0, best: 0, seen: [], missed: [], mute: false }, (() => {
     try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
   })());
+  // 記録が壊れていても、表紙は必ず開く
+  for (const k of ['open', 'clear', 'deaths', 'best']) save[k] = Math.max(0, Math.floor(Number(save[k])) || 0);
+  // 差し替えで消えた問題は、記録の数に入れない
+  for (const k of ['seen', 'missed']) save[k] = (Array.isArray(save[k]) ? save[k] : []).filter(id => Q.some(q => q.id === id));
   // 任務6を足す前に五つを終えていた記録では、開いていた長期潜入をそのまま残す
   if (!save.v) { if (save.clear >= 5) save.long = true; save.v = 2; }
   save.open = Math.min(Math.max(save.open, save.clear), STAGES.length - 1);
@@ -33,7 +37,7 @@
 
   // ───── 表紙
   function title() {
-    stop();
+    stop(); app.inert = false; cutBox.hidden = true;
     run = cur = null;
     tone(null);
     const all = save.clear >= STAGES.length;
@@ -130,19 +134,19 @@
       <div class="scene" id="scene"><div class="say" id="say"><p lang="en">${esc(q.line)}</p>${T.meaning(q) ? `<small>${esc(T.meaning(q))}</small>` : ''}</div>${Art.scene(q, tone(run.stage))}</div>
       <div class="panel">
         <div class="eyes" id="eyes" role="img" aria-label="${T.eyes}">${'<i></i>'.repeat(EYES)}</div>
-        <p class="situ">${esc(q.situ)}</p>
-        <p class="want"><small>${T.wantLabel}</small>${T.quote(esc(T.want(q)))}</p>
+        <p class="situ" id="situ">${esc(q.situ)}</p>
+        <p class="want" id="want"><small>${T.wantLabel}</small>${T.quote(esc(T.want(q)))}</p>
         ${T.gloss(q) ? `<p class="gloss"><small>${T.glossLabel}</small><i lang="ja-Latn">${esc(q.jp)}</i> <span>${T.glossWord} <b>${esc(q.lit)}</b></span></p>` : ''}
         ${T.words ? `<p class="use"><small>${T.words}</small>${q.use.split(' / ').map(u => `<button type="button" lang="en">${esc(u)}</button>`).join('')}</p>` : ''}
         <form id="form" autocomplete="off">
-          <input id="answer" lang="en" type="text" maxlength="120" placeholder="${T.placeholder}" aria-label="${T.answer}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+          <input id="answer" lang="en" type="text" maxlength="120" placeholder="${T.placeholder}" aria-label="${T.answer}" aria-describedby="say situ want" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
           ${Voice.ok ? `<button type="button" id="mic" aria-label="${T.mic}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12.5" rx="3.5" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>` : ''}
           <button class="main" id="speak">${T.speak}</button><button type="button" id="hush">${T.hush}</button>
         </form>
         <p class="hear" id="hear"></p>
       </div></section>`;
     const burn = (s && s.burn) || BURN;
-    cur = { q, left: burn, tries: 0, over: false };
+    cur = { q, left: burn, tries: 0, over: false, warned: false };
     const input = document.getElementById('answer'), scene = document.getElementById('scene');
     document.getElementById('form').onsubmit = e => { e.preventDefault(); if (!cur.over) speak(input.value); };
     document.getElementById('hush').onclick = () => { if (!cur.over) quiet(); };
@@ -157,7 +161,7 @@
       b.onclick = () => { if (cur.over) return; put(`${input.value.trim()} ${b.textContent}`.trim()); if (matchMedia('(pointer: fine)').matches) input.focus(); };
     });
     const mic = document.getElementById('mic');
-    if (mic) mic.onclick = () => { if (!cur.over) listen(mic, put); };
+    if (mic) mic.onclick = () => { if (!cur.over) listen(mic, put, input); };
     if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
     scrollTo(0, 0);
     live.textContent = '';
@@ -174,6 +178,7 @@
       const open = Math.floor((1 - cur.left / burn) * (EYES + 1));
       [...eyes.children].forEach((e, i) => e.classList.toggle('on', i < open));
       eyes.classList.toggle('near', cur.left < 10);
+      if (cur.left < 10 && !cur.warned) { cur.warned = true; live.textContent = T.hurry; }
       if (cur.left <= 0) quiet();
     }, 100);
   }
@@ -185,9 +190,12 @@
     live.textContent = text;
   }
   // マイク。聞き取った文は欄に入れるだけで、口に出すかどうかはプレイヤーが決める
-  function listen(mic, put) {
+  function listen(mic, put, input) {
     const idle = () => { mic.classList.remove('on'); mic.setAttribute('aria-pressed', 'false'); };
-    if (Voice.on()) { Voice.stop(); idle(); return hear(''); }
+    // 取り消したときや聞き取れなかったときは、打ってあった文に戻す
+    const undo = () => { if (cur.over) return; put(cur.typed || ''); };
+    if (Voice.on()) { Voice.stop(); idle(); undo(); return hear(''); }
+    cur.typed = input.value;
     put('');
     mic.classList.add('on'); mic.setAttribute('aria-pressed', 'true');
     hear(T.listening, true);
@@ -203,7 +211,7 @@
         more.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.lang = 'en'; b.textContent = t; b.onclick = () => { if (!cur.over) put(t); }; box.append(b); });
         document.getElementById('hear').append(box);
       },
-      fail: why => { put(''); hear(T.deaf[why] || T.deafOther); },
+      fail: why => { undo(); hear(T.deaf[why] || T.deafOther); },
       end: idle,
     });
   }
@@ -283,25 +291,27 @@
   function gameOver(text, mine, hq) {
     cutBox.innerHTML = `<p class="over" lang="en">GAME OVER</p><p class="last">${T.lastWords}<b lang="en">${text ? esc(Words.bleep(text)) : T.dots}</b></p>${hq ? `<p class="hq"><small>${T.hqLabel}</small>${T.quote(hq)}</p>` : ''}`;
     cutBox.setAttribute('aria-hidden', 'true');
-    cutBox.hidden = false;
+    cutBox.hidden = false; app.inert = true;
     Sound.play('over');
     let done = false;
     const end = () => {
       if (done) return;
       done = true;
-      cutBox.hidden = true; cutBox.innerHTML = ''; cutBox.onclick = null;
+      cutBox.hidden = true; cutBox.innerHTML = ''; cutBox.onclick = null; app.inert = false;
+      document.removeEventListener('keydown', key);
       if (run === mine) review(false);
     };
     setTimeout(end, hq ? 6500 : 2600);
-    setTimeout(() => { if (!done) cutBox.onclick = end; }, 500);
+    const key = e => { if (['Enter', ' ', 'Escape'].includes(e.key) && !e.repeat) { e.preventDefault(); end(); } };
+    setTimeout(() => { if (!done) { cutBox.onclick = end; document.addEventListener('keydown', key); } }, 500);
   }
 
   // ───── 解説
   // 一枚目は忍者が Japanglish を、二枚目は先生が正しい英語を教える
   // 斬られたときの忍者の一言。実際にやった失敗だけに突っ込む
   function scold({ q, kind, text }) {
-    if (kind === 'talk' || kind === 'native' || (kind === 'perfect' && q.hit.test(Judge.normalize(text)))) return rich(q.boo);
-    return T.scold[kind];
+    if (kind === 'talk' || (['perfect', 'native'].includes(kind) && q.hit.test(Judge.normalize(text)))) return rich(q.boo);
+    return kind === 'perfect' && q.kana ? T.scold.native : T.scold[kind];
   }
   const said = e => e.text ? `<b lang="en">${esc(Words.bleep(e.text))}</b>` : `<b>${T.silent}</b>`;
   const scene = q => `<p class="where">${esc(q.situ)}</p><p class="q">${q.line === '……' ? '' : `<span lang="en">${esc(q.line)}</span>　→　`}${T.quote(esc(T.want(q)))}</p>`;

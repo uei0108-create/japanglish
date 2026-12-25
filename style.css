@@ -21,7 +21,8 @@ button.main { background: var(--sumi); color: #fff; }
 button.main:hover { background: #45403b; }
 button:disabled { color: #6b6560; border-color: #b5afa8; cursor: default; background: #fff; }
 [tabindex="-1"]:focus { outline: none; }
-:focus-visible { outline: 3px solid #2476ff; outline-offset: 2px; }
+/* 青い枠の内と外を白で縁取り、どの色の上でも見えるようにする */
+:focus-visible { outline: 3px solid #1a5fe0; outline-offset: 2px; box-shadow: 0 0 0 7px #fff; }
 
 /* 刀は、表紙の人々の背中と、バレた瞬間(cutting)にだけ出る */
 .a-hilt, .a-cut, .a-boom, .stars { display: none; }
@@ -120,7 +121,7 @@ button:disabled { color: #6b6560; border-color: #b5afa8; cursor: default; backgr
 .eyes i.on::after { content: ""; position: absolute; left: 50%; top: 3px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--sumi); }
 .eyes.near i.on::after { background: var(--aka); }
 .eyes.hold i.on::before { background: #bdb6ae; }
-.situ { line-height: 1.6; margin-bottom: 6px; }
+.situ { line-height: 1.6; font-weight: 600; margin-bottom: 6px; }
 .want { font: 900 clamp(19px, 3.4vw, 25px)/1.4 var(--text); color: var(--sumi); }
 .want small { font: 700 14px/1.4 var(--text); color: var(--sub); display: block; }
 form { display: flex; gap: 10px; margin-top: 10px; }
@@ -239,7 +240,14 @@ summary { cursor: pointer; }
 .gloss i { font-style: normal; font-weight: 700; color: var(--sumi); margin-right: 8px; }
 .gloss b { font-weight: 800; color: var(--sumi); }
 .bar ol { flex: none; }
-[lang="en"] .bar strong { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+.bar strong { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+@media (max-width: 374px) {
+  .bar { gap: 6px; padding: 5px 8px; }
+  .bar strong { font-size: 14px; }
+  .bar li { width: 9px; height: 9px; }
+  .bar ol { gap: 3px; }
+  .bar button { padding: 4px 6px; }
+}
 @media (max-width: 720px) {
   [lang="en"] .bar strong { font-size: 14px; }
   [lang="en"] .bar li { width: 9px; height: 9px; }

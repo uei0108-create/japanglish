@@ -115,6 +115,44 @@ for (const q of Q.filter(q => q.s === 5)) {
   const key = [...`${q.say} ${q.right}`.matchAll(/\{([^}]*)\}/g)].map(m => m[1].toLowerCase());
   for (const u of q.use.toLowerCase().split(' / ')) ok(!key.some(k => k.includes(u) || u.includes(k)), `${q.id}: 使う単語に候補が出ている ${u}`);
 }
+// 全体レビュー(2026-12-25)で見つかった、判定の取り違え
+const REVIEW = {
+  almost: { perfect: ['Almost every Japanese person eats rice', 'Almost every Japanese eats rice every day'], japanglish: ['Almost every Japanese people eat rice'] },
+  station: { perfect: ["I'm heading for the station", 'I am heading for Tokyo Station'], japanglish: ["I'm going for the station"] },
+  moon: { perfect: ["I'm looking at a full moon"], japanglish: ["I'm looking at a moon"] },
+  metoo: { perfect: ["I don't like it either"], japanglish: ["I'm not like Monday too", "I'm not like Monday", "I don't like Monday either"] },
+  home: { japanglish: ["I'm going to my home", 'I go to my house'], perfect: ["I'm going to my house"] },
+  eel: { japanglish: ['Eel, please', 'I want eel', "I'd like eel", 'Please give me eel', 'I will eat eel', 'I eat eel'], perfect: ["I'd like the eel", 'I want the eel'] },
+  hobby: { perfect: ['Watching films'] },
+  wallet: { japanglish: ['I stole my wallet', 'My wallet has stolen', 'I was stolen my wallet by someone', 'I was stolen my wallet yesterday', 'Wallet was stolen'] },
+  off: { japanglish: ['I am holiday', "I'm holiday", 'I will take holiday tomorrow', 'I take a rest tomorrow'], perfect: ["I'm off", 'I will take a day off tomorrow'] },
+  likesushi: { japanglish: ['Do you likes sushi?', 'Are you love sushi?'] },
+  excited: { japanglish: ["I'm exciting about tomorrow", 'I am exciting for festival'], perfect: ["I'm excited about tomorrow"] },
+  friday: { japanglish: ['Please finish that until Friday', 'Please finish the work until Friday'], perfect: ['Please finish that by Friday'] },
+  sister: { japanglish: ['My sister live in Tokyo now'], perfect: ['My sister lives in Tokyo now'] },
+  shopping: { japanglish: ['I went to shopping mall'], perfect: ['I went to the shopping mall'] },
+  boss: { japanglish: ['He never speak English', "My boss is can't speak English"], perfect: ['He never speaks English'] },
+  conbini: { japanglish: ['There is convenience store in front of station'] },
+  tension: { japanglish: ['Now, my tension is very high', 'Now my tension is high'] },
+  signature: { japanglish: ['I will write my own sign here', 'I write my own sign here'], perfect: ['I will write my own signature here'] },
+  talent: { japanglish: ["She is TV's tarento", 'She is Japanese talent'] },
+  mansion: { japanglish: ['I live in a big mansion', 'I live in mansion in Tokyo'], perfect: ['I live in a big apartment', 'I live in an apartment in Tokyo'] },
+  smart: { japanglish: ['He is a smart man', 'I think he is very smart'], perfect: ['I think he is very slim'] },
+  reform: { japanglish: ["I'm doing kitchen reform", 'Because my kitchen is reforming'] },
+  handle: { japanglish: ['This handle is heavy', 'The handle of my car is heavy'] },
+  service: { japanglish: ['This is service for you'] }, claim: { japanglish: ['I want to claim this umbrella'] },
+  revenge: { japanglish: ['I want a revenge match', 'I want to challenge again'], perfect: ['I want to challenge you again'] },
+};
+for (const [id, kinds] of Object.entries(REVIEW)) for (const [k, list] of Object.entries(kinds)) for (const s of list) {
+  const r = J.judge(by[id], s);
+  ok(r.kind === k, `${id}: 「${s}」 期待 ${k} / 実際 ${JSON.stringify(r)}`);
+}
+{
+  const { check, bleep } = require('./words.js');
+  for (const s of ['f.u.c.k', 'f u c k you', 'f-u-c-k', 'f@ck', 'fvck', 'fuk', 'sh**', 's h i t', 'batshit', 'ﾌｧｯｸ']) ok(check(s) === 'crude', `下品「${s}」 ${check(s)}`);
+  for (const s of ['pen**', 'I have a pen!!**', 'I a m a teacher', 'fuku', 'shite']) ok(!check(s), `誤検出「${s}」 ${check(s)}`);
+  ok(bleep('ﾌｧｯｸ') === 'fxxk' && bleep('f.u.c.k') === 'fxxk', '伏せ字の取り違え');
+}
 // 下品な言葉と規制される言葉。無言の場面でも、正誤より先に効く
 const W = require('./words.js');
 for (const id of ['pen', 'elevator', 'mansion']) {

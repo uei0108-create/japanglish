@@ -10,8 +10,8 @@
   const SET = new Set(LIST);
   const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' };
   const CRUDE = [
-    /fu+c+k/, /^(mother)?f(ck|[ux*]+[cx*]+k+|\*k)(s|er|ers|ed|in|ing|you|off|up)?$/, /^f\*{2,}$/,
-    /^(bull|horse|holy|dip)?s[hx*]+[ix*]+t+(s|ty|tier|ting|hole|head|face)?$/, /^s\*{2,}$/,
+    /f[uv]c+k|fu+c+k/, /^f(uk|ack)(s|er|ing|in|ed|you)?$/, /^(mother)?f(ck|[ux*]+[cx*]+k+|\*k)(s|er|ers|ed|in|ing|you|off|up)?$/, /^f\*{2,}$/,
+    /^(bull|horse|holy|dip|bat|ape|dog)?s[hx*]+[ix*]+t+(s|ty|tier|ting|hole|head|face)?$/, /^sh?\*{2,}$/,
     /^(ファック|ファッキン|ファッキング|シット)(ユー)?$/,
   ];
   function kindOf(raw) {
@@ -19,20 +19,23 @@
     if (!w) return null;
     if (CRUDE.some(r => r.test(w))) return 'crude';
     // 音声認識は、規制語を頭文字と * に置き換えて返す
-    if (SET.has(w) || SET.has(w.replace(/s$/, '')) || /^[a-z]+\*{2,}[a-z]*$/.test(w)) return 'banned';
+    const star = w.match(/^([a-z]+)\*{2,}[a-z]*$/);
+    if (SET.has(w) || SET.has(w.replace(/s$/, '')) || (star && LIST.some(x => x.startsWith(star[1])))) return 'banned';
     return null;
   }
+  // f.u.c.k や f u c k のように、一文字ずつ区切った並びはつないで調べる
+  const join = text => String(text).normalize('NFKC').replace(/(?<![a-z\d])[a-z@$*](?:[\s._-]+[a-z@$*]){2,}(?![a-z\d])/gi, m => { const one = m.replace(/[\s._-]/g, ''); return kindOf(one) ? one : m; });
   const CUT = /([\s,.?;:"“”()/、。？！-]+)/;
   // 両方あるときは爆発を優先する
   function check(text) {
-    const ks = String(text).split(CUT).map(kindOf);
+    const ks = join(text).split(CUT).map(kindOf);
     return ks.includes('banned') ? 'banned' : ks.includes('crude') ? 'crude' : null;
   }
   // 画面に出すときの伏せ字
   function bleep(text) {
-    return String(text).split(CUT).map(p => {
+    return join(text).split(CUT).map(p => {
       const k = kindOf(p);
-      return k === 'crude' ? (/^[fｆ]|ファ|moth/i.test(p) ? 'fxxk' : 'sxxt') : k ? '■■■■' : p;
+      return k === 'crude' ? (/^f|ファ|moth/i.test(p) ? 'fxxk' : 'sxxt') : k ? '■■■■' : p;
     }).join('');
   }
   const api = { check, bleep, LIST };

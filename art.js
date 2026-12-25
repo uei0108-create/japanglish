@@ -42,7 +42,7 @@
     nursery: () => wall('#dff0f3', '#e9c79a') + rep(24, i => circ(30 + (i % 8) * 106, 40 + Math.floor(i / 8) * 90, 6, '#fff')) + rect(384, 0, 3, 60, C.haiD) + line('M340 70 Q385 50 430 70', C.haiD, 4) + circ(340, 92, 12, C.shu) + circ(385, 84, 12, C.ki) + circ(430, 92, 12, C.ai) + rect(330, 270, 150, 100, '#fff', 8) + rep(6, i => rect(344 + i * 23, 282, 6, 76, C.hai)) + circ(376, 264, 20, '#f5cfae') + path('M392 276 q50 -28 84 4 v12 h-90z', C.mizu) + `<text x="420" y="220" font-size="26" font-weight="800" fill="${C.ai}">z z</text>`,
     golf: () => sky('s9', '#4aa0d6', '#d9eff8') + path('M0 270 Q240 210 480 262 T800 240 V450 H0z', '#4f9a62') + path('M0 330 Q300 300 800 334 V450 H0z', '#79be78') + `<ellipse cx="430" cy="372" rx="17" ry="6" fill="${C.sumi}"/>` + rect(428, 190, 4, 182, '#fff') + poly('432,190 492,208 432,228', C.shu) + circ(376, 392, 8, '#fff') + tree(60, 190, 1.2) + tree(740, 180, 1.3),
     closet: () => rect(0, 0, 800, 450, '#0e0b10') + poly('90,0 480,0 480,450 90,450', '#f2ead9') + rect(90, 340, 390, 110, '#c99d5f') + rect(400, 90, 70, 110, C.mizu) + rect(480, 0, 320, 450, '#2a1c17') + rep(3, i => rect(500, 120 + i * 100, 300, 62, ['#7c96ab', '#b9c6cf', '#93525a'][i], 24)) + rect(0, 0, 90, 450, '#1c1311') + rect(82, 0, 8, 450, C.cha) + rect(480, 0, 8, 450, C.cha),
-    poker: () => wall('#1d2c33', '#123026') + poly('330,0 470,0 640,300 160,300', 'rgba(255,240,190,.14)') + poly('360,0 440,0 470,40 330,40', C.ki) + `<ellipse cx="400" cy="430" rx="440" ry="78" fill="${C.chaD}"/><ellipse cx="400" cy="434" rx="420" ry="68" fill="#1f7a55"/>` + rep(3, i => rect(352 + i * 34, 378, 28, 40, '#fff', 3) + rect(357 + i * 34, 383, 18, 30, C.shu, 2)) + rep(3, i => `<ellipse cx="300" cy="${410 - i * 7}" rx="20" ry="7" fill="${i % 2 ? '#fff' : C.shu}"/>`),
+    alley: () => wall('#2a3550', '#1a2136') + circ(660, 70, 34, '#f6e7b0') + rep(3, i => rect(20 + i * 270, 130, 240, 220, '#6f7f92') + rep(8, j => rect(20 + i * 270, 152 + j * 25, 240, 4, '#566477')) + rep(5, j => path(`M${14 + i * 270 + j * 51} 96 h51 v36 q-25 20 -51 0z`, j % 2 ? '#e8e4da' : [C.matsu, C.shu, C.ai][i]))) + '<text x="410" y="290" text-anchor="middle" transform="rotate(-6 410 290)" font-size="62" font-weight="900" fill="#f0b93e">夜露死苦</text>' + rect(0, 350, 800, 100, '#3a4258') + rep(5, i => rect(40 + i * 170, 408, 90, 9, '#d8dce4')) + rect(268, 60, 8, 296, C.sumi) + rect(244, 52, 56, 14, C.sumi, 5) + poly('248,66 296,66 340,350 204,350', 'rgba(255,236,170,.16)'),
     temple: () => wall('#d9c9a8', '#9a7a4d') + shoji(30, 60, 150, 290) + shoji(330, 60, 150, 290) + rect(0, 0, 800, 44, C.chaD) + rect(660, 90, 100, 180, '#fffdf4') + circ(710, 176, 34, 'none') + line('M738 160 A32 32 0 1 0 742 184', C.sumi, 9) + rep(8, i => rect(i * 110 - 20, 380, 100, 70, '#b9b36d') + rect(i * 110 - 20, 380, 5, 70, C.matsu)),
     hall: () => rect(0, 0, 800, 450, '#2a1220') + poly('120,0 680,0 760,330 40,330', '#b9824a') + rep(7, i => rect(150 + i * 74, 0, 8, 330, '#94632f')) + rect(0, 330, 800, 120, '#5b3520') + rep(6, i => circ(400 + (i - 1) * 62, 300, 15, '#f0cba6') + path(`M${374 + (i - 1) * 62} 352 q0 -36 26 -36 q26 0 26 36z`, C.sumi)) + rect(0, 0, 60, 450, C.shuD) + rect(740, 0, 60, 450, C.shuD),
     attic: () => rect(0, 0, 800, 450, '#140f12') + poly('0,0 800,0 800,60 400,20 0,60', '#2d201b') + rep(6, i => rect(0, 90 + i * 64, 800, 56, i % 2 ? '#2b1e19' : '#33241d')) + rect(120, 130, 280, 300, '#f4d58c') + rect(120, 130, 280, 12, C.ki) + rect(110, 120, 300, 12, C.chaD) + rect(110, 120, 12, 320, C.chaD) + rect(398, 120, 12, 320, C.chaD),
@@ -75,7 +75,7 @@
     mother: { skin: '#f3cba8', hair: '#2a1f1e', style: 'bob', top: '#f0a08c', prop: 'hush' },
     golfer: { skin: '#e2b086', hair: '#8f9095', style: 'short', top: '#fff', prop: 'visor' },
     police: { skin: '#edc29a', hair: '#1c1919', style: 'short', top: '#24406b', prop: 'police' },
-    gambler: { skin: '#e9bb92', hair: '#171214', style: 'side', top: '#7a1f2e', prop: 'shades' },
+    yankee: { skin: '#ebbd94', hair: '#1d1613', style: 'quiff', scale: .9, top: '#f1ede2', prop: 'tokko', angry: true },
     waiter: { skin: '#eec19b', hair: '#1f1a1a', style: 'short', top: '#22548f', prop: 'hachimaki' },
     monk: { skin: '#e6b388', hair: null, style: 'none', top: '#c98a2e', prop: 'stick' },
     conductor: { skin: '#f0c8a5', hair: '#dedee2', style: 'wave', top: C.sumi, prop: 'baton' },
@@ -104,6 +104,7 @@
       bob: () => path('M-60 -92 q-6 -84 60 -86 q66 2 60 86 l4 48 h-128z', h),
       bun: () => circ(0, -176, 26, h) + path('M-54 -90 q-6 -78 54 -80 q60 2 54 80z', h),
       afro: () => circ(0, -122, 72, h) + circ(-50, -98, 32, h) + circ(50, -98, 32, h),
+      quiff: () => path('M-55 -84 q-8 -90 55 -90 q63 0 55 90z', h),
       short: () => path('M-54 -96 q-8 -76 54 -78 q62 2 54 78z', h), back: () => path('M-55 -96 q-10 -84 55 -84 q65 0 55 84z', h), side: () => path('M-54 -96 q-8 -78 56 -78 q60 2 52 78z', h), bald: () => path('M-55 -80 q-6 -26 2 -44 h106 q8 18 2 44z', h), none: () => '',
     }[p.style]();
     const front = {
@@ -111,6 +112,7 @@
       bob: () => path('M-50 -104 q0 -58 50 -58 q50 0 50 58 q-14 -20 -26 -22 h-48 q-14 4 -26 22z', h),
       bun: () => path('M-50 -106 q2 -54 50 -54 q48 0 50 54 q-26 -32 -50 -34 q-24 2 -50 34z', h),
       afro: () => path('M-48 -112 q4 -44 48 -44 q44 0 48 44 q-48 -26 -96 0z', h),
+      quiff: () => path('M-50 -112 q-26 -20 -24 -46 q4 -44 70 -46 q74 0 78 40 q2 34 -36 42 q-46 6 -88 10z', h) + line('M-56 -160 q26 -26 70 -24 M-40 -138 q40 -22 88 -20', 'rgba(255,255,255,.25)', 4),
       short: () => path('M-50 -108 q0 -54 50 -54 q50 0 50 54 l-10 -18 q-40 4 -62 -10 q-14 10 -28 28z', h), back: () => path('M-50 -112 q0 -60 50 -60 q50 0 50 60 q-10 -26 -50 -28 q-40 2 -50 28z', h) + line('M-26 -146 q10 -20 24 -24 M4 -146 q8 -18 16 -22 M26 -140 q6 -10 6 -20', 'rgba(255,255,255,.22)', 3), side: () => path('M-50 -106 q-4 -56 52 -58 q50 2 48 58 q-6 -22 -16 -30 q-34 6 -54 -8 q-20 12 -30 38z', h), bald: () => '', none: () => '',
     }[p.style]();
     const props = {
@@ -137,7 +139,7 @@
       cap: () => path('M-54 -116 q4 -58 54 -58 q50 0 54 58z', C.ai) + rect(-66, -122, 84, 12, C.kon, 6),
       visor: () => rect(-54, -134, 108, 17, C.shu, 6) + path('M-72 -116 q40 -14 100 -4 v8z', C.shuD) + line('M70 60 L96 240', C.haiD, 6),
       police: () => path('M-60 -128 q-8 -48 60 -50 q68 2 60 50z', C.kon) + rect(-54, -134, 108, 15, C.sumi) + circ(0, -152, 11, C.ki) + poly('-46,40 -22,40 -24,64 -34,72 -44,64', C.ki),
-      shades: () => rect(-44, -106, 40, 22, C.sumi, 6) + rect(4, -106, 40, 22, C.sumi, 6) + rect(-8, -102, 16, 5, C.sumi) + rep(4, i => `<g transform="translate(${-34 + i * 20} 108) rotate(${-18 + i * 12})">${rect(-14, -30, 30, 46, '#fff', 4)}${rect(-9, -25, 20, 36, C.ai, 2)}</g>`),
+      tokko: () => poly('-30,-34 30,-34 34,240 -34,240', '#20222c') + poly('-30,-34 -46,-22 -56,240 -26,240 -16,60', C.shu) + poly('30,-34 46,-22 56,240 26,240 16,60', C.shu) + path('M-22 -30 Q0 6 22 -30', 'none', `stroke="${C.ki}" stroke-width="5"`) + line('M10 -52 L40 -40', '#e8d3a0', 4),
       hachimaki: () => rect(-54, -136, 108, 17, '#fff') + circ(0, -128, 7, C.shu) + poly('-28,-28 0,30 28,-28', '#fff'),
       glasses: () => `<g fill="none" stroke="${C.sumi}" stroke-width="4"><circle cx="-21" cy="-94" r="16"/><circle cx="21" cy="-94" r="16"/><path d="M-5 -94h10"/></g>`,
       hush: () => line('M92 170 Q112 80 34 6', '#d9836f', 42) + rect(-6, -80, 15, 66, '#b9805a', 8) + rect(-4, -78, 11, 62, s, 6) + circ(14, -8, 23, '#b9805a') + circ(14, -8, 20, s) + line('M8 -16 h20 M8 -5 h20', '#b9805a', 3),
@@ -148,7 +150,7 @@
     };
     const prop = p.prop && (() => p.prop.split(' ').map(n => props[n]()).join(''));
     const calm = key === 'spy' || p.angry;   // 自分と、怒っている相手だけは笑わない
-    const eyes = p.prop === 'shades' ? '' : calm ? `<g class="p-eyes">${circ(-21, -94, 5.5, C.sumi)}${circ(21, -94, 5.5, C.sumi)}</g>` : line('M-31 -90 q10 -13 20 0 M11 -90 q10 -13 20 0', C.sumi, 5);
+    const eyes = calm ? `<g class="p-eyes">${circ(-21, -94, 5.5, C.sumi)}${circ(21, -94, 5.5, C.sumi)}</g>` : line('M-31 -90 q10 -13 20 0 M11 -90 q10 -13 20 0', C.sumi, 5);
     const brow = p.angry ? line('M-36 -120 L-10 -108 M36 -120 L10 -108', C.sumi, 7) : `<g class="p-brow">${line('M-32 -113 q10 -7 20 -2 M32 -113 q-10 -7 -20 -2', h && h !== '#e8e8ea' ? h : C.sumi, 5)}</g>`;
     const mouth = ['mask'].includes(p.prop) ? '' : p.angry ? path('M-22 -58 q22 -18 44 0 l-4 14 h-36z', '#5a1512') :
       calm || key === 'mother' ? line('M-12 -61 q12 7 24 0', '#7d2f25', 4) : path('M-20 -67 h40 q-4 26 -20 26 q-16 0 -20 -26z', '#7d2f25') + path('M-16 -67 h32 l-3 8 h-26z', '#fff');
